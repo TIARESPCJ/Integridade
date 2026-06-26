@@ -1,0 +1,580 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_blank">
+  <title>Integridade ARES-PCJ</title>
+  <style>
+    :root {
+      --azul: #00415c;
+      --azul-escuro: #00364f;
+      --azul-claro: #08aeea;
+      --texto: #00415c;
+      --texto-suave: #4d6170;
+      --borda: #dbe5ec;
+      --fundo: #f7fafc;
+      --branco: #ffffff;
+      --dur-abrir: 520ms;
+      --dur-fechar: 380ms;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--texto);
+      background: var(--branco);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0;
+      padding: 28px 18px 60px 0;
+    }
+
+
+    .search {
+      width: min(420px, 100%);
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      color: var(--texto);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .search:focus {
+      border-color: var(--azul-claro);
+      box-shadow: 0 0 0 3px rgba(8, 174, 234, 0.16);
+    }
+
+    .accordion {
+      display: grid;
+      gap: 14px;
+    }
+
+    .item {
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      background: var(--branco);
+      box-shadow: 0 2px 8px rgba(0, 32, 56, 0.08);
+      scroll-margin-top: 12px;
+      transition: border-color 240ms ease, box-shadow 240ms ease;
+    }
+
+    .item[open] {
+      border-color: rgba(8, 174, 234, 0.42);
+      box-shadow: 0 8px 22px rgba(0, 32, 56, 0.10);
+    }
+
+    .item[hidden] { display: none; }
+
+    .item-title {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      min-height: 58px;
+      padding: 16px 52px 16px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--fundo);
+      color: var(--azul);
+      font: inherit;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(17px, 2.3vw, 22px);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: 0;
+      text-align: left;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      list-style: none;
+    }
+
+    .item-title::-webkit-details-marker { display: none; }
+
+    .item-title:focus-visible {
+      outline: 3px solid rgba(8, 174, 234, 0.28);
+      outline-offset: -3px;
+    }
+
+    .item-title::after {
+      content: "+";
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--azul-claro);
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1;
+      transform: translateY(-50%) rotate(0deg);
+      transition: transform 300ms var(--ease), color 220ms ease;
+    }
+
+    .item[open] .item-title::after {
+      content: "-";
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .item-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      border-top: 1px solid transparent;
+      transition:
+        grid-template-rows var(--dur-abrir) var(--ease),
+        border-color 240ms ease;
+    }
+
+    .item[open] .item-body {
+      grid-template-rows: 1fr;
+      border-top-color: var(--borda);
+    }
+
+    .item.is-closing .item-body {
+      grid-template-rows: 0fr;
+      border-top-color: transparent;
+      transition:
+        grid-template-rows var(--dur-fechar) var(--ease),
+        border-color 200ms ease;
+    }
+
+    .item-content {
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 18px;
+      font-size: 16px;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition:
+        opacity 300ms ease 100ms,
+        transform 440ms var(--ease) 70ms,
+        padding var(--dur-abrir) var(--ease);
+    }
+
+    .item[open] .item-content {
+      padding: 22px 18px 24px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .item.is-closing .item-content {
+      opacity: 0;
+      transform: translateY(-8px);
+      padding-top: 0;
+      padding-bottom: 0;
+      transition:
+        opacity 220ms ease,
+        transform 320ms var(--ease),
+        padding var(--dur-fechar) var(--ease);
+    }
+
+    .section-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+
+    .representation-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 12px 24px;
+      border: 2px solid var(--azul);
+      border-radius: 8px;
+      background: var(--azul);
+      color: #fff !important;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 65, 92, 0.30), 0 1px 3px rgba(0, 65, 92, 0.18);
+      transition:
+        transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .representation-button::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z'/%3E%3C/svg%3E");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+    }
+
+    .representation-button:hover {
+      background: #005070;
+      border-color: #005070;
+      color: #fff !important;
+      text-decoration: none;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 65, 92, 0.36), 0 2px 6px rgba(0, 65, 92, 0.20);
+    }
+
+    .representation-button:active {
+      transform: translateY(0);
+      transition-duration: 80ms;
+    }
+
+    .download-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: fit-content;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 4px 10px;
+      border: 2px solid var(--azul-claro);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--azul) !important;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(8, 174, 234, 0.10);
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+    }
+
+    .download-link::after {
+      content: "";
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308aeea' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+    }
+
+    .download-link:hover {
+      background: #eef8fc;
+      border-color: var(--azul);
+      color: var(--azul) !important;
+      text-decoration: none;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(8, 174, 234, 0.18);
+    }
+
+    .empty-message {
+      display: none;
+      margin: 14px 0 0;
+      padding: 16px;
+      border: 1px dashed var(--borda);
+      border-radius: 6px;
+      background: var(--fundo);
+      color: var(--texto-suave);
+    }
+
+    .empty-message.is-visible { display: block; }
+
+    @media (max-width: 700px) {
+      main {
+        max-width: none;
+        padding: 18px 12px 46px 0;
+      }
+
+      .toolbar {
+        justify-content: stretch;
+        margin-bottom: 14px;
+      }
+
+      .search {
+        width: 100%;
+        min-height: 42px;
+      }
+
+      .accordion { gap: 10px; }
+
+      .item-title {
+        min-height: 54px;
+        padding: 13px 44px 13px 14px;
+        font-size: 16px;
+      }
+
+      .item-title::after { right: 14px; }
+
+      .item[open] .item-content { padding: 16px 14px 18px; }
+
+      .section-actions {
+        display: grid;
+        margin-bottom: 16px;
+      }
+
+      .representation-button,
+      .download-link {
+        width: 100%;
+      }
+
+      .download-link {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="accordion" aria-label="Documentos de Integridade ARES-PCJ">
+      <details class="item" open>
+        <summary class="item-title">Normas Gerais de &Eacute;tica e Conduta</summary>
+        <div class="item-body">
+          <div class="item-content">
+            <div class="section-actions">
+              <a class="representation-button" href="#">Formul&aacute;rio de Representa&ccedil;&atilde;o</a>
+            </div>
+            <ul class="download-list">
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776431598-regimento_interno_-_2025.pdf">Regimento Interno ARES-PCJ - (vide T&iacute;tulo IX)</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776431720-instruo_dg_05_206_-_regimento_interno_da_comisso_de_tica.pdf">Instru&ccedil;&atilde;o DG 05/2026 Aprova Regimento Interno da Comiss&atilde;o de &Eacute;tica</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776431772-anexo_i_-_regimento_interno_comisso_de_tica_e_conduta_da_ares.pdf">Anexo I Regimento Interno Comiss&atilde;o de &Eacute;tica e Conduta da ARES</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1780422009-cartilha_verso_web.pdf">Cartilha de &Eacute;tica, Integridade e Conduta</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="item">
+        <summary class="item-title">Pol&iacute;tica e Plano de Integridade</summary>
+        <div class="item-body">
+          <div class="item-content">
+            <ul class="download-list">
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776432218-instruo_dg_-_08_2026_-_poltica_e_plano_integridade.pdf">Instru&ccedil;&atilde;o DG 08/2026 Aprova a Pol&iacute;tica e o Plano Integridade da ARES-PCJ</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776432275-anexo__i_-_poltica_de_integridade_ares-pcj.pdf">Anexo I Pol&iacute;tica de Integridade ARES-PCJ</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776432343-anexo_ii_-_plano_integridade_-_c.capa.pdf">Anexo II Plano Integridade ARES-PCJ</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="item">
+        <summary class="item-title">Pol&iacute;tica e Plano de Transpar&ecirc;ncia</summary>
+        <div class="item-body">
+          <div class="item-content">
+            <ul class="download-list">
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776433989-instruo_dg_-_07_2026_-_poltica_e_plano_de_transparncia_-_1.pdf">Instru&ccedil;&atilde;o DG 07/2026 Aprova a Pol&iacute;tica e o Plano de Transpar&ecirc;ncia da ARES-PCJ</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776433901-anexo_i_-_poltica_de_transparncia_ares-pcj.pdf">Anexo I Pol&iacute;tica de Transpar&ecirc;ncia ARES-PCJ</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776433920-anexo_ii_-_plano_de_transparncia_ares-pcj.pdf">Anexo II Plano de Transpar&ecirc;ncia ARES-PCJ</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="item">
+        <summary class="item-title">Pol&iacute;tica de Gest&atilde;o de Riscos</summary>
+        <div class="item-body">
+          <div class="item-content">
+            <ul class="download-list">
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1782148129-instruo_dg_-_10_2026_-_institui_a_poltica_e_gesto_de_riscos_no_mbito_da_ares-pcj.pdf">Instru&ccedil;&atilde;o DG 10/2026 Pol&iacute;tica e Gest&atilde;o de Riscos da ARES-PCJ</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1782148205-anexo_i_-_poltica_de_gesto_de_riscos.pdf">Anexo I Pol&iacute;tica de Gest&atilde;o de Riscos</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="item">
+        <summary class="item-title">Comit&ecirc; de Governan&ccedil;a, Risco e Controle</summary>
+        <div class="item-body">
+          <div class="item-content">
+            <ul class="download-list">
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1782149511-instruo_dg_-_11_2026_-_regimento_interno_do_comit_de_governana-rf.pdf">Instru&ccedil;&atilde;o DG 11/2026 Aprova o Regimento Interno do Comit&ecirc; de Governan&ccedil;a, Risco e Controle</a></li>
+              <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1782149568-anexo_i_-_regimento_interno_comit_de_governana_risco_e_controle.pdf">Anexo I Regimento Interno Comit&ecirc; de Governan&ccedil;a, Risco e Controle</a></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <p class="empty-message" aria-live="polite">Nenhum documento encontrado para essa busca.</p>
+  </main>
+
+  <script>
+    const searchInput = document.querySelector('.search');
+    const items = Array.from(document.querySelectorAll('.item'));
+    const emptyMessage = document.querySelector('.empty-message');
+
+    const IFRAME_RESIZE_DELAY = 620;
+    const IFRAME_MAX_STEP = 220;
+    const IFRAME_STEP_DELAY = 28;
+    let iframeResizeTimer = 0;
+    let iframeStepTimer = 0;
+    let lastSentIframeHeight = 0;
+
+    function getDocumentHeight() {
+      const content = document.querySelector('main') || document.body;
+      const rect = content.getBoundingClientRect();
+      return Math.ceil(rect.bottom + window.scrollY + 12);
+    }
+
+    function postIframeHeight(height) {
+      window.parent.postMessage({ type: 'integridade:height', height }, '*');
+      lastSentIframeHeight = height;
+    }
+
+    function notifyIframeHeight() {
+      if (window.parent === window) return;
+
+      const targetHeight = getDocumentHeight();
+      clearTimeout(iframeStepTimer);
+
+      if (!lastSentIframeHeight) {
+        postIframeHeight(targetHeight);
+        return;
+      }
+
+      const difference = targetHeight - lastSentIframeHeight;
+      if (Math.abs(difference) < 4) return;
+
+      if (Math.abs(difference) > IFRAME_MAX_STEP) {
+        const direction = difference > 0 ? 1 : -1;
+        postIframeHeight(lastSentIframeHeight + (IFRAME_MAX_STEP * direction));
+        iframeStepTimer = setTimeout(notifyIframeHeight, IFRAME_STEP_DELAY);
+        return;
+      }
+
+      postIframeHeight(targetHeight);
+    }
+
+    function scheduleIframeResize(delay = 0) {
+      clearTimeout(iframeResizeTimer);
+      iframeResizeTimer = setTimeout(() => {
+        requestAnimationFrame(notifyIframeHeight);
+      }, delay);
+    }
+
+    window.addEventListener('load', () => scheduleIframeResize());
+    window.addEventListener('resize', () => scheduleIframeResize());
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => scheduleIframeResize()).observe(document.body);
+    }
+
+    const CLOSE_DURATION = 380;
+    const closeTimers = new WeakMap();
+
+    function openItem(item) {
+      const timer = closeTimers.get(item);
+      if (timer) {
+        clearTimeout(timer);
+        closeTimers.delete(item);
+      }
+      item.classList.remove('is-closing');
+      item.open = true;
+      scheduleIframeResize();
+      scheduleIframeResize(IFRAME_RESIZE_DELAY);
+    }
+
+    function closeItem(item) {
+      if (!item.open) return;
+
+      const timer = closeTimers.get(item);
+      if (timer) clearTimeout(timer);
+
+      item.classList.add('is-closing');
+
+      const id = setTimeout(() => {
+        item.open = false;
+        item.classList.remove('is-closing');
+        closeTimers.delete(item);
+        scheduleIframeResize();
+      }, CLOSE_DURATION);
+
+      closeTimers.set(item, id);
+      scheduleIframeResize();
+    }
+
+    items.forEach((item) => {
+      if (item.hasAttribute('open')) {
+        const content = item.querySelector('.item-content');
+        if (content) {
+          content.style.transition = 'none';
+          content.style.opacity = '1';
+          content.style.transform = 'translateY(0)';
+          content.style.padding = '22px 18px 24px';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              content.style.transition = '';
+              content.style.opacity = '';
+              content.style.transform = '';
+              content.style.padding = '';
+            });
+          });
+        }
+      }
+    });
+
+    items.forEach((item) => {
+      item.querySelector('.item-title').addEventListener('click', (event) => {
+        event.preventDefault();
+
+        const isOpen = item.open && !item.classList.contains('is-closing');
+
+        if (isOpen) {
+          closeItem(item);
+          return;
+        }
+
+        items.forEach((other) => {
+          if (other !== item) closeItem(other);
+        });
+        openItem(item);
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const term = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        items.forEach((item) => {
+          const match = item.textContent.toLowerCase().includes(term);
+          item.hidden = !match;
+          if (match) visible += 1;
+          if (term && match) openItem(item);
+          if (!term) closeItem(item);
+        });
+
+        emptyMessage.classList.toggle('is-visible', visible === 0);
+        scheduleIframeResize(IFRAME_RESIZE_DELAY);
+      });
+    }
+  </script>
+</body>
+</html>
+
