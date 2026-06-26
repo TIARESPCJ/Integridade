@@ -35,7 +35,7 @@
       width: 100%;
       max-width: 1180px;
       margin: 0;
-      padding: 28px 18px 60px 0;
+      padding: 0 18px 60px 0;
     }
 
 
@@ -168,7 +168,7 @@
     }
 
     .item[open] .item-content {
-      padding: 22px 18px 24px;
+      padding: 8px 18px 24px;
       opacity: 1;
       transform: translateY(0);
     }
@@ -189,7 +189,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      margin: 0 0 20px;
+      margin: 0 0 14px;
     }
 
     .representation-button {
@@ -309,7 +309,7 @@
     @media (max-width: 700px) {
       main {
         max-width: none;
-        padding: 18px 12px 46px 0;
+        padding: 0 12px 46px 0;
       }
 
       .toolbar {
@@ -332,11 +332,11 @@
 
       .item-title::after { right: 14px; }
 
-      .item[open] .item-content { padding: 16px 14px 18px; }
+      .item[open] .item-content { padding: 8px 14px 18px; }
 
       .top-actions {
         display: grid;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
       }
 
       .representation-button,
@@ -352,14 +352,14 @@
 </head>
 <body>
   <main>
-    <div class="top-actions" aria-label="A&ccedil;&otilde;es de Integridade">
-      <a class="representation-button" href="https://pt.surveymonkey.com/r/eticaares">Formul&aacute;rio de Representa&ccedil;&atilde;o</a>
-    </div>
     <section class="accordion" aria-label="Documentos de Integridade ARES-PCJ">
       <details class="item" open>
         <summary class="item-title">Normas Gerais de &Eacute;tica e Conduta</summary>
         <div class="item-body">
           <div class="item-content">
+            <div class="top-actions" aria-label="A&ccedil;&otilde;es de Integridade">
+              <a class="representation-button" href="https://pt.surveymonkey.com/r/eticaares">Formul&aacute;rio de Representa&ccedil;&atilde;o</a>
+            </div>
             <ul class="download-list">
               <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776431598-regimento_interno_-_2025.pdf">Regimento Interno ARES-PCJ - (vide T&iacute;tulo IX)</a></li>
               <li><a class="download-link" href="https://www.arespcj.com.br/public/media/arquivos/1776431720-instruo_dg_05_206_-_regimento_interno_da_comisso_de_tica.pdf">Instru&ccedil;&atilde;o DG 05/2026 Aprova Regimento Interno da Comiss&atilde;o de &Eacute;tica</a></li>
@@ -526,7 +526,7 @@
           content.style.transition = 'none';
           content.style.opacity = '1';
           content.style.transform = 'translateY(0)';
-          content.style.padding = '22px 18px 24px';
+          content.style.padding = '8px 18px 24px';
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               content.style.transition = '';
@@ -577,5 +577,6 @@
   </script>
 </body>
 </html>
+
 
 
